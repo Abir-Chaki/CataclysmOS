@@ -1,0 +1,14 @@
+Build/
+Disk/
+
+*.bin
+*.img
+*.o
+*.lst
+*.map
+
+.vscode/
+.idea/
+
+*.log
+catadiskshell
