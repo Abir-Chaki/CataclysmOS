@@ -32,16 +32,16 @@ main:
     call puts
     call newline
 
-;----------------------------------------------------------
-; Mount filesystem
-;----------------------------------------------------------
+    ;----------------------------------------------------------
+    ; Mount filesystem
+    ;----------------------------------------------------------
 
     call CFS_Mount
     jc DiskError
 
-;----------------------------------------------------------
-; Read root directory
-;----------------------------------------------------------
+    ;----------------------------------------------------------
+    ; Read root directory
+    ;----------------------------------------------------------
 
     mov si, MsgRead
     call puts
@@ -52,9 +52,9 @@ main:
     mov si, MsgOK
     call puts
 
-;----------------------------------------------------------
-; Locate A:\System
-;----------------------------------------------------------
+    ;----------------------------------------------------------
+    ; Locate A:\System
+    ;----------------------------------------------------------
 
     mov si, MsgSystem
     call puts
@@ -67,9 +67,9 @@ main:
     call puts
 
 
-;----------------------------------------------------------
-; Enter A:\System
-;----------------------------------------------------------
+    ;----------------------------------------------------------
+    ; Enter A:\System
+    ;----------------------------------------------------------
 
     mov si, MsgCD
     call puts
@@ -80,9 +80,9 @@ main:
     mov si, MsgOK
     call puts
 
-;----------------------------------------------------------
-; Locate and load boot.ini
-;----------------------------------------------------------
+    ;----------------------------------------------------------
+    ; Locate and load boot.ini
+    ;----------------------------------------------------------
 
     mov si, MsgLocateBootINI
     call puts
@@ -113,15 +113,50 @@ main:
     mov si, MsgOK
     call puts
 
+    ;----------------------------------------------------------
+    ; Locate kernel
+    ;----------------------------------------------------------
 
-;----------------------------------------------------------
-; Next step (later)
-;----------------------------------------------------------
-; KernelNameBuffer now contains:
-;   "ckernel.cxe"
-;
-; mov si, KernelNameBuffer
-; call CFS_LoadFile
+    mov si, MsgLocateKernel
+    call puts
+    mov si, KernelNameBuffer
+    call puts
+    mov si, MsgDots
+    call puts
+
+    mov si, KernelNameBuffer
+    call CFS_FindEntry
+    jc KernelMissing
+
+    mov si, MsgOK
+    call puts
+
+    ;----------------------------------------------------------
+    ; Load kernel
+    ;----------------------------------------------------------
+
+    mov si, MsgLoadKernel
+    call puts
+
+    mov si, KernelNameBuffer
+    call puts
+
+    mov si, MsgDots
+    call puts
+
+    xor ax, ax
+    mov ax, KernelSegment
+    mov es, ax
+    mov bx, KernelOffset
+
+    mov si, KernelNameBuffer
+    call CFS_LoadFile
+    jc KernelCorrupted
+
+    mov si, MsgOK
+    call puts
+
+    jmp KernelSegment:KernelOffset
 
 .hang:
     cli
@@ -173,6 +208,32 @@ InvalidBootINI:
 
     jmp main.hang
 
+KernelMissing:
+
+    mov si, MsgFail
+    call puts
+    call newline
+
+    mov si, KernelNameBuffer
+    call puts
+    mov si, KernelMissingErrorMsg
+    call puts
+
+    jmp main.hang
+
+KernelCorrupted:
+
+    mov si, MsgFail
+    call puts
+    call newline
+
+    mov si, KernelNameBuffer
+    call puts
+    mov si, KernelCorruptErrorMsg
+    call puts
+
+    jmp main.hang
+
 ;==========================================================
 ; Strings
 ;==========================================================
@@ -181,6 +242,8 @@ DiskErrorMsg      db "Disk Read Failed!",0
 SystemErrorMsg    db "Missing 'System' Folder",0
 BootINIErrorMsg   db "Boot.ini is missing",0
 InvalidBootINIErrorMsg db "Boot.ini is invalid",0
+KernelMissingErrorMsg db " is missing",0
+KernelCorruptErrorMsg db " is corrupted",0
 
 Banner            db "=============== Cataclysm Boot Manager V1.0 ================",0
 

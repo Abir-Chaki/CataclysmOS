@@ -55,7 +55,10 @@ CataclysmOS/
 │   ├── memory.asm
 │   └── strings.asm
 │
-├── Kernel/
+├── System/
+│   ├── ckernel.cxe
+│   ├── entry.asm
+│   └── pmode.asm
 │
 ├── Tools/
 │   ├── cfs.cpp
@@ -132,26 +135,17 @@ kernel=ckernel.cxe
 - ✅ Directory Navigation
 - ✅ File Loading
 - ✅ boot.ini Parsing
-- 🔄 Kernel Loading
-- ⏳ Protected Mode Transition
+- ✅ Kernel Loading
+- ✅ Protected Mode Transition
 
-### Kernel
+### Operating System
 
+- ⏳ IDT
+- ⏳ Remapping PIC
+- ⏳ System Timer
+- ⏳ Keyboard Input
 - ⏳ Text Console
-- ⏳ Memory Manager
-- ⏳ Interrupt Handling
-- ⏳ Device Drivers
-- ⏳ File API
-- ⏳ Scheduler
-- ⏳ User Mode
-
-### Userland
-
-- ⏳ Command Shell
-- ⏳ File Manager
-- ⏳ Text Editor
-- ⏳ Calculator
-- ⏳ Package Manager
+- ⏳ More!
 
 ---
 
@@ -162,6 +156,8 @@ kernel=ckernel.cxe
 - NASM
 - GNU Make
 - QEMU
+- GCC
+- LD
 
 ### Build CataclysmOS
 

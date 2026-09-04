@@ -6,9 +6,12 @@ Disk/
 *.o
 *.lst
 *.map
+*.txt
 
 .vscode/
 .idea/
 
 *.log
 catadiskshell
+update.sh
+s

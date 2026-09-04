@@ -321,19 +321,6 @@ CFS_LoadFile:
     call CFS_FindEntry
     jc .fail
 
-    mov al,[di+CFS_ENTRY_FIRSTSECTOR]
-    add al,'0'
-    call putc
-
-    mov al,' '
-    call putc
-
-    mov al,[di+CFS_ENTRY_SECTORCOUNT]
-    add al,'0'
-    call putc
-
-    call newline
-
     test byte [di+CFS_ENTRY_ATTRIBUTES],CFS_ATTR_DIRECTORY
     jnz .fail
 
@@ -367,9 +354,12 @@ MsgSystem db "Locating A:\System. . . ", 0
 MsgCD db "Entering A:\System. . . ", 0
 MsgLocateBootINI db "Locating A:\System\boot.ini. . . ",0
 MsgParseBootINI db "Parsing A:\System\boot.ini. . . ",0
+MsgLocateKernel db "Locating A:\System\",0
+MsgLoadKernel db "Loading A:\System\",0
 
 MsgOK    db "OK",13,10,0
 MsgFail  db "FAILED",13,10,0
+MsgDots  db ". . . ",0
 
 MsgList db "Contents:",13,10,0
 

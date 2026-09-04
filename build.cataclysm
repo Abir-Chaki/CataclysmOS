@@ -1,0 +1,6 @@
+;; Catadiskshell Build Script
+format
+cd System ;; Enter \System
+add boot.ini
+add Build/ckernel.cxe
+exit

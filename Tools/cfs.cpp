@@ -969,24 +969,72 @@ bool EditFile(const std::string& name)
 // Shell
 //=========================================================
 
-void RunShell()
+void RunShell(bool scriptMode, const string& scriptFile)
 {
     cout << "\n";
     cout << "Cataclysm OS Disk Services Shell\n";
     cout << "--------------------------------\n";
     cout << "Type 'help' for a list of commands.\n\n";
 
+    istream* input = &cin;
+    ifstream script;
+
+    if (scriptMode)
+    {
+        script.open(scriptFile);
+
+        if (!script)
+        {
+            cout << "Unable to open script file.\n";
+            return;
+        }
+
+        input = &script;
+    }
+
     string line;
 
     while (true)
     {
-        PrintPrompt();
+        if (!scriptMode)
+            PrintPrompt();
 
-        if (!getline(cin, line))
+        if (!getline(*input, line))
             break;
 
-        if (line.empty())
+        //-------------------------------------------------
+        // Remove ;; comments
+        //-------------------------------------------------
+
+        size_t comment = line.find(";;");
+
+        if (comment != string::npos)
+            line.erase(comment);
+
+        //-------------------------------------------------
+        // Trim whitespace
+        //-------------------------------------------------
+
+        while (!line.empty() &&
+               (line.back() == ' ' || line.back() == '\t'))
+            line.pop_back();
+
+        size_t first = line.find_first_not_of(" \t");
+
+        if (first == string::npos)
             continue;
+
+        line.erase(0, first);
+
+        //-------------------------------------------------
+        // Echo script command
+        //-------------------------------------------------
+
+        if (scriptMode)
+        {
+            PrintPrompt();
+            cout << line << "\n";
+        }
 
         stringstream ss(line);
 
@@ -1129,16 +1177,20 @@ void RunShell()
 
         else if (command == "format")
         {
-            cout << "WARNING: This will erase the image.\n";
-            cout << "Continue? (y/n): ";
-
-            string answer;
-            getline(cin, answer);
-
-            if (answer == "y" ||
-                answer == "Y")
+            if (scriptMode)
             {
                 FormatImage();
+            }
+            else
+            {
+                cout << "WARNING: This will erase the image.\n";
+                cout << "Continue? (y/n): ";
+
+                string answer;
+                getline(cin, answer);
+
+                if (answer == "y" || answer == "Y")
+                    FormatImage();
             }
         }
 
@@ -1152,7 +1204,7 @@ void RunShell()
         }
 
         //-------------------------------------------------
-        // Unknown command
+        // Unknown
         //-------------------------------------------------
 
         else
@@ -1161,32 +1213,8 @@ void RunShell()
         }
     }
 }
-//=========================================================
-// main
-//=========================================================
 
-int main(int argc, char* argv[])
-{
-    cout << "Cataclysm OS Disk Services Shell\n";
-    cout << "================================\n\n";
-
-    if (argc != 2)
-    {
-        cout << "Usage:\n";
-        cout << "    catadiskshell <image>\n";
-        return 1;
-    }
-
-    //-----------------------------------------------------
-    // Open image
-    //-----------------------------------------------------
-
-    if (!OpenImage(argv[1]))
-    {
-        cout << "Unable to open image.\n";
-        return 1;
-    }
-
+void InitShell() {
     //-----------------------------------------------------
     // Detect filesystem
     //-----------------------------------------------------
@@ -1212,12 +1240,35 @@ int main(int argc, char* argv[])
 
         gCurrentPath = "\\";
     }
+}
+
+void ScriptMode(const string& scriptFile)
+{
+    InitShell();
+
+    //-----------------------------------------------------
+    // Run script
+    //-----------------------------------------------------
+
+    RunShell(true, scriptFile);
+
+    //-----------------------------------------------------
+    // Cleanup
+    //-----------------------------------------------------
+
+    CloseImage();
+
+    cout << "\nScript complete.\n";
+}
+
+void InteractiveMode() {
+    InitShell();
 
     //-----------------------------------------------------
     // Start shell
     //-----------------------------------------------------
 
-    RunShell();
+    RunShell(false, "");
 
     //-----------------------------------------------------
     // Cleanup
@@ -1227,5 +1278,68 @@ int main(int argc, char* argv[])
 
     cout << "\nGoodbye.\n";
 
-    return 0;
+}
+
+//=========================================================
+// main
+//=========================================================
+
+int main(int argc, char* argv[])
+{
+    cout << "Cataclysm OS Disk Services Shell\n";
+    cout << "================================\n\n";
+
+    //-----------------------------------------------------
+    // Check arguments
+    //-----------------------------------------------------
+
+    if (argc != 2 && argc != 4)
+    {
+        cout << "Usage:\n";
+        cout << "    catadiskshell <image>\n";
+        cout << "    catadiskshell <image> -s <script>\n";
+        return 1;
+    }
+
+    //-----------------------------------------------------
+    // Open image
+    //-----------------------------------------------------
+
+    if (!OpenImage(argv[1]))
+    {
+        cout << "Unable to open image.\n";
+        return 1;
+    }
+
+    //-----------------------------------------------------
+    // Interactive mode
+    //-----------------------------------------------------
+
+    if (argc == 2)
+    {
+        InteractiveMode();
+        return 0;
+    }
+
+    //-----------------------------------------------------
+    // Script mode
+    //-----------------------------------------------------
+
+    if (string(argv[2]) == "-s")
+    {
+        ScriptMode(argv[3]);
+        return 0;
+    }
+
+    //-----------------------------------------------------
+    // Invalid option
+    //-----------------------------------------------------
+
+    cout << "Unknown option '" << argv[2] << "'\n";
+    cout << "Usage:\n";
+    cout << "    catadiskshell <image>\n";
+    cout << "    catadiskshell <image> -s <script>\n";
+
+    CloseImage();
+    return 1;
 }
