@@ -34,9 +34,19 @@ Locating A:\System. . . OK
 Entering A:\System. . . OK
 Locating A:\System\boot.ini. . . OK
 Parsing A:\System\boot.ini. . . OK
+Locating A:\System\ckernel.cxe. . . OK
+Loading A:\System\ckernel.cxe. . . OK
+Starting CataclysmOS
+```
+After these messages the screen clears and shows:
+
+```text
+=== CATACLYSM OS v1.0 ===
+SystemStartup() initialized successfully
+VGA Console driver running in 32-bit Protected Mode.
 ```
 
-The kernel loader is currently under development.
+The IDT is currently under development.
 
 ---
 
