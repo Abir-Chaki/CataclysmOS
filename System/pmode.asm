@@ -41,7 +41,7 @@ EnterProtectedMode:
     mov cr0, eax
 
     ; 5. Far jump using indirect pointer [FarJumpPtr]
-    ; This cleanly switches CS to 0x08 and jumps to 0x000100XX without bytecode hacking
+    ; This cleanly switches CS to 0x08 and jumps to the 32-bit entry point
     jmp far dword [FarJumpPtr]
 
 
@@ -64,8 +64,9 @@ GDTDescriptor:
 
 [BITS 32]
 
-extern SystemStartup
-
+; NOTE: this must match linker_pmode.ld's ". = 0x11000" origin, since
+; entry.bin is padded to exactly 0x1000 (4096) bytes and pmode_kernel.bin
+; is concatenated immediately after it, loaded at physical 0x10000.
 ProtectedModeEntry:
     mov ax, DATA_SEG
     mov ds, ax
@@ -74,9 +75,10 @@ ProtectedModeEntry:
     mov gs, ax
     mov ss, ax
 
-    mov esp, 0x90000
+    mov esp, 0x200000
 
-    call SystemStartup
+    mov eax, 0x11000
+    call eax
 
 .hang:
     cli

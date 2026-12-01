@@ -11,7 +11,7 @@ BITS 16
 
 start:
     cli
-    hlt
+    ;hlt
     ; Align DS and ES with CS (0x1000)
     mov ax, cs
     mov ds, ax
