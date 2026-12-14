@@ -9,7 +9,7 @@ QEMU = qemu-system-i386
 # C++ Toolchain Config
 CXX = g++
 LD = ld
-CXX_FLAGS = -m32 -ffreestanding -fno-pic -fno-pie -fno-exceptions -fno-rtti -fno-use-cxa-atexit -nostdlib -fno-builtin -Wall -Wextra -ISystem/ -ISystem/Drivers/ -ISystem/IDT/
+CXX_FLAGS = -m32 -ffreestanding -fno-pic -fno-pie -fno-exceptions -fno-rtti -fno-use-cxa-atexit -nostdlib -fno-builtin -Wall -Wextra -ISystem/ -ISystem/Drivers/ -ISystem/IDT/ -ISystem/Memory
 
 BOOT_DIR = Boot
 SYS_DIR = System
@@ -108,6 +108,9 @@ $(IMAGE): $(STAGE1_BIN) $(STAGE2_BIN) $(KERNEL_BIN)
 
 run: $(IMAGE)
 	$(QEMU) -drive format=raw,file=$(IMAGE)
+
+runname: $(IMAGE)
+	$(QEMU) -name CataclysmOS -drive format=raw,file=$(IMAGE)
 
 clean_disk:
 	rm -rf $(DISK_DIR)

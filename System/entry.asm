@@ -6,6 +6,7 @@ jmp start
 
 %include "console.asm"
 %include "pmode.asm"
+%include "memmap.asm"
 
 BITS 16
 
@@ -23,6 +24,8 @@ start:
     mov si, MsgStart
     call puts
     call newline
+
+    call DetectMemory
 
     call EnterProtectedMode
 

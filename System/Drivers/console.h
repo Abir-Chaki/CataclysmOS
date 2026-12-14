@@ -121,6 +121,15 @@ public:
         };
         PrintColor(buf, color);
     }
+    static void PrintHex32(unsigned int value) {
+        static const char digits[] = "0123456789ABCDEF";
+        char buf[9];
+        for (int i = 0; i < 8; i++) {
+            buf[i] = digits[(value >> (28 - 4 * i)) & 0xF];
+        }
+        buf[8] = '\0';
+        Print(buf);
+    }
 
     static void HandleKey(char c) {
         if (c == '\b') {
